@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical Assessment Record</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Google Font: Inter -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome (optional, for icons) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+  />
+</head>
+<body>
+  <div class="clinical-container">
+
+  <!-- ===================== SECTION TEMPLATE ===================== -->
+  
+
+    <!-- ================================================================
+         STEPPER / PROGRESS TRACKER
+         ================================================================ -->
+    <div class="stepper-container">
+      <h3 class="stepper-title">Progress Tracker - 8 Steps</h3>
+      <div class="stepper">
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">1</div>
+          <div class="stepper-label">Patient Presentation</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">2</div>
+          <div class="stepper-label">Medications</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">3</div>
+          <div class="stepper-label">Systemic Review</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">4</div>
+          <div class="stepper-label">Specialized History</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">5</div>
+          <div class="stepper-label">Physical Examination</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">6</div>
+          <div class="stepper-label">Investigations</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">7</div>
+          <div class="stepper-label">Treatment Plan</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+        <div class="stepper-step not-started">
+          <div class="stepper-circle">8</div>
+          <div class="stepper-label">Final Completion</div>
+          <div class="stepper-status">Not Started</div>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- ================================================================
+         COMPLETION HEADER
+         ================================================================ -->
+    <div class="completion-header">
+      <h1>Clinical Assessment Record</h1>
+      <div class="completion-progress">
+        <div class="progress-bar-small">
+          <div class="progress-bar-small-fill" style="width: 0%"></div>
+        </div>
+        <div class="completion-percent">0%</div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CARD 1: PATIENT PRESENTATION
+         ================================================================ -->
+    <div class="card" data-section="patient-presentation">
+      <div class="card-header">
+        <h2 class="card-title">Patient Presentation</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="form-group">
+          <label for="chiefComplaint">Chief Complaint *</label>
+          <textarea id="chiefComplaint" placeholder="Describe main complaint..." minlength="10"></textarea>
+          <small style="color: var(--text-secondary); font-size: 12px;">Minimum 10 characters required</small>
+        </div>
+
+        <div class="form-group">
+          <label for="symptoms">Symptoms</label>
+          <textarea id="symptoms" placeholder="List all symptoms..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="hpi">History of Present Illness (HPI)</label>
+          <textarea id="hpi" placeholder="Onset, duration, progression..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="socialHistory">Social History</label>
+          <textarea id="socialHistory" placeholder="Occupation, lifestyle..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="pastMedicalHistory">Past Medical History</label>
+          <textarea id="pastMedicalHistory" placeholder="Previous conditions..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="familyHistory">Family History</label>
+          <textarea id="familyHistory" placeholder="Hereditary conditions..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CARD 2: MEDICATIONS
+         ================================================================ -->
+    <div class="card" data-section="medications">
+      <div class="card-header">
+        <h2 class="card-title">Medications & Supplements</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <!-- Current Medication Pills -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Current Medication</label>
+            <div class="pills-container">
+              <button
+                class="pill"
+                data-group="currentMedication"
+                data-value="YES"
+              >
+                YES
+              </button>
+              <button
+                class="pill"
+                data-group="currentMedication"
+                data-value="NO"
+              >
+                NO
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label for="doctorNotes">Remarks / Doctor Notes</label>
+          <textarea id="doctorNotes" placeholder="Doctor notes on current medications..."></textarea>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label for="surgeryHistory">Surgery History</label>
+          <textarea id="surgeryHistory" placeholder="Previous hospitalizations..."></textarea>
+        </div>
+
+        <!-- Medicine Table -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label>Current Medicines</label>
+          <div class="medicine-table-wrapper">
+            <table class="medicine-table" id="medicineTable">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dosage</th>
+                  <th>Frequency</th>
+                  <th>Timing</th>
+                  <th>Duration</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="text" id="medicineName" data-field="name" placeholder="Medicine" /></td>
+                  <td><input type="text" id="medicineDosage" data-field="dosage" placeholder="Dosage" /></td>
+                  <td><input type="text" id="medicineFrequency" data-field="frequency" placeholder="Frequency" /></td>
+                  <td><input type="text" id="medicineTiming" data-field="timing" placeholder="Timing" /></td>
+                  <td><input type="text" id="medicineDuration" data-field="duration" placeholder="Duration" /></td>
+                  <td><button type="button">Delete</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="medicine-table add-row-btn">+ Add Row</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CARD 3: SYSTEMIC REVIEW
+         ================================================================ -->
+    <div class="card" data-section="systemic-review">
+      <div class="card-header">
+        <h2 class="card-title">Systemic Review & Co-morbidities</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <!-- Diabetes -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Diabetes</label>
+            <div class="pills-container">
+              <button class="pill" data-group="diabetes" data-value="YES">
+                YES
+              </button>
+              <button class="pill" data-group="diabetes" data-value="NO">
+                NO
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="diabetesYears">Years If Diabetic</label>
+          <input type="text" id="diabetesYears" placeholder="e.g. 5" />
+        </div>
+
+        <div class="form-group">
+          <label for="diabetesNotes">Diabetes Notes</label>
+          <textarea id="diabetesNotes" placeholder="e.g. Type 2, on Metformin, HbA1c 7.2"></textarea>
+        </div>
+
+        <!-- Blood Pressure -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Blood Pressure</label>
+            <div class="pills-container">
+              <button
+                class="pill"
+                data-group="bloodPressure"
+                data-value="High BP"
+              >
+                High BP
+              </button>
+              <button
+                class="pill"
+                data-group="bloodPressure"
+                data-value="Low BP"
+              >
+                Low BP
+              </button>
+              <button
+                class="pill"
+                data-group="bloodPressure"
+                data-value="No"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bpRemarks">Remarks</label>
+          <textarea id="bpRemarks" placeholder="BP remarks..."></textarea>
+        </div>
+
+        <!-- Thyroid -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Thyroid Disorder</label>
+            <div class="pills-container">
+              <button
+                class="pill"
+                data-group="thyroid"
+                data-value="Hypothyroid"
+              >
+                Hypothyroid
+              </button>
+              <button
+                class="pill"
+                data-group="thyroid"
+                data-value="Hyperthyroid"
+              >
+                Hyperthyroid
+              </button>
+              <button class="pill" data-group="thyroid" data-value="No">
+                No
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="thyroidRemarks">Remarks</label>
+          <textarea id="thyroidRemarks" placeholder="Thyroid remarks..."></textarea>
+        </div>
+
+        <!-- Allergy Pills (Multi-select) -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Allergy History</label>
+            <div class="pills-container">
+              <button class="pill" data-group="allergy" data-value="Food">
+                Food
+              </button>
+              <button class="pill" data-group="allergy" data-value="Drug">
+                Drug
+              </button>
+              <button class="pill" data-group="allergy" data-value="Skin">
+                Skin
+              </button>
+              <button class="pill" data-group="allergy" data-value="Nil">
+                Nil
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="allergyDetails">Allergy Details</label>
+          <textarea id="allergyDetails" placeholder="Describe allergy reactions..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CARD 4: SPECIALIZED HISTORY
+         ================================================================ -->
+    <div class="card" data-section="specialized-history">
+      <div class="card-header">
+        <h2 class="card-title">Specialized History</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <!-- Mental & Psychological Health -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Mental & Psychological Health</label>
+            <div class="pills-container">
+              <button class="pill" data-group="mentalHealth" data-value="Anxiety">
+                Anxiety
+              </button>
+              <button class="pill" data-group="mentalHealth" data-value="Depression">
+                Depression
+              </button>
+              <button class="pill" data-group="mentalHealth" data-value="Sleep Issues">
+                Sleep Issues
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label for="mentalHealthStress">Stress Level</label>
+          <div class="pills-container">
+            <button class="pill" data-group="stressLevel" data-value="Mild">
+              Mild
+            </button>
+            <button class="pill" data-group="stressLevel" data-value="Moderate">
+              Moderate
+            </button>
+            <button class="pill" data-group="stressLevel" data-value="Severe">
+              Severe
+            </button>
+            <button class="pill" data-group="stressLevel" data-value="None">
+              None
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label for="mentalHealthRemarks">Doctor Notes</label>
+          <textarea id="mentalHealthRemarks" placeholder="Mental health observations..."></textarea>
+        </div>
+
+        <!-- Gastro Section -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Gastro</label>
+            <div class="pills-container">
+              <button class="pill" data-group="gastro" data-value="Acidity">
+                Acidity
+              </button>
+              <button class="pill" data-group="gastro" data-value="GERD">
+                GERD
+              </button>
+              <button class="pill" data-group="gastro" data-value="Gas">
+                Gas
+              </button>
+              <button class="pill" data-group="gastro" data-value="Abdominal Pain">
+                Abdominal Pain
+              </button>
+              <button class="pill" data-group="gastro" data-value="Constipation">
+                Constipation
+              </button>
+              <button class="pill" data-group="gastro" data-value="Loose Stool">
+                Loose Stool
+              </button>
+              <button class="pill" data-group="gastro" data-value="Nausea">
+                Nausea
+              </button>
+              <button class="pill" data-group="gastro" data-value="Nil">
+                Nil
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label for="gastroRemarks">Remarks</label>
+          <textarea id="gastroRemarks" placeholder="Gastro system remarks..."></textarea>
+        </div>
+
+        <!-- Respiratory Section -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Respiratory</label>
+            <div class="pills-container">
+              <button class="pill" data-group="respiratory" data-value="SOB">
+                SOB
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Cough">
+                Cough
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Fever">
+                Fever
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Asthma">
+                Asthma
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Wheeze">
+                Wheeze
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Nil">
+                Nil
+              </button>
+              <button class="pill" data-group="respiratory" data-value="Others">
+                Others
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="respiratoryRemarks">Remarks</label>
+          <textarea id="respiratoryRemarks" placeholder="Respiratory system remarks..."></textarea>
+        </div>
+
+        <!-- Cardiac Section -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Cardiac</label>
+            <div class="pills-container">
+              <button class="pill" data-group="cardiac" data-value="Chest Pain">
+                Chest Pain
+              </button>
+              <button class="pill" data-group="cardiac" data-value="Palpitations">
+                Palpitations
+              </button>
+              <button class="pill" data-group="cardiac" data-value="Sweating">
+                Sweating
+              </button>
+              <button class="pill" data-group="cardiac" data-value="Dizziness">
+                Dizziness
+              </button>
+              <button class="pill" data-group="cardiac" data-value="Nil">
+                Nil
+              </button>
+              <button class="pill" data-group="cardiac" data-value="Others">
+                Others
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cardiacRemarks">Remarks</label>
+          <textarea id="cardiacRemarks" placeholder="Cardiac system remarks..."></textarea>
+        </div>
+
+        <!-- Nervous System Section -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Nervous System</label>
+            <div class="pills-container">
+              <button class="pill" data-group="nervous" data-value="Headache">
+                Headache
+              </button>
+              <button class="pill" data-group="nervous" data-value="Sensory Loss">
+                Sensory Loss
+              </button>
+              <button class="pill" data-group="nervous" data-value="Weakness">
+                Weakness
+              </button>
+              <button class="pill" data-group="nervous" data-value="Nil">
+                Nil
+              </button>
+              <button class="pill" data-group="nervous" data-value="Others">
+                Others
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="nervousRemarks">Remarks</label>
+          <textarea id="nervousRemarks" placeholder="Nervous system remarks..."></textarea>
+        </div>
+
+        <!-- Urinary System Section -->
+        <div class="form-group">
+          <div class="pills-group">
+            <label class="pills-group-label">Urinary System</label>
+            <div class="pills-container">
+              <button class="pill" data-group="urinary" data-value="Burning">
+                Burning
+              </button>
+              <button class="pill" data-group="urinary" data-value="Frequency">
+                Frequency
+              </button>
+              <button class="pill" data-group="urinary" data-value="Blood">
+                Blood
+              </button>
+              <button class="pill" data-group="urinary" data-value="Low Output">
+                Low Output
+              </button>
+              <button class="pill" data-group="urinary" data-value="Edema">
+                Edema
+              </button>
+              <button class="pill" data-group="urinary" data-value="Others">
+                Others
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="urinaryRemarks">Remarks</label>
+          <textarea id="urinaryRemarks" placeholder="Urinary system remarks..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CARD 5: PHYSICAL EXAMINATION
+         ================================================================ -->
+    <div class="card" data-section="physical-examination">
+      <div class="card-header">
+        <h2 class="card-title">Physical Examination</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <!-- Balance & Mobility -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Balance & Mobility</label>
+            <div class="pills-container">
+              <button class="pill" data-group="balanceSitting" data-value="Normal">
+                Sitting - Normal
+              </button>
+              <button class="pill" data-group="balanceSitting" data-value="Abnormal">
+                Sitting - Abnormal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-container">
+            <button class="pill" data-group="balanceStanding" data-value="Normal">
+              Standing - Normal
+            </button>
+            <button class="pill" data-group="balanceStanding" data-value="Abnormal">
+              Standing - Abnormal
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-container">
+            <button class="pill" data-group="balanceWalking" data-value="Normal">
+              Walking - Normal
+            </button>
+            <button class="pill" data-group="balanceWalking" data-value="Abnormal">
+              Walking - Abnormal
+            </button>
+          </div>
+        </div>
+
+        <!-- Pain Assessment -->
+        <div class="form-group">
+          <label for="painSite">Pain Site</label>
+          <input type="text" id="painSite" placeholder="Location of pain" />
+        </div>
+
+        <!-- Pain Scale -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Pain Scale (0–10)</label>
+            <small style="color: var(--text-secondary); font-size: 12px;">Score 10 — Worst possible pain</small>
+            <div class="pills-container">
+              <button class="pill" data-group="painScale" data-value="0">0</button>
+              <button class="pill" data-group="painScale" data-value="1">1</button>
+              <button class="pill" data-group="painScale" data-value="2">2</button>
+              <button class="pill" data-group="painScale" data-value="3">3</button>
+              <button class="pill" data-group="painScale" data-value="4">4</button>
+              <button class="pill" data-group="painScale" data-value="5">5</button>
+              <button class="pill" data-group="painScale" data-value="6">6</button>
+              <button class="pill" data-group="painScale" data-value="7">7</button>
+              <button class="pill" data-group="painScale" data-value="8">8</button>
+              <button class="pill" data-group="painScale" data-value="9">9</button>
+              <button class="pill" data-group="painScale" data-value="10">10</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pain Characteristics -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label>Pain Characteristics</label>
+          <div class="pills-container">
+            <button class="pill" data-group="painCharacteristics" data-value="Pain">
+              Pain
+            </button>
+            <button class="pill" data-group="painCharacteristics" data-value="Tenderness">
+              Tenderness
+            </button>
+            <button class="pill" data-group="painCharacteristics" data-value="Swelling">
+              Swelling
+            </button>
+            <button class="pill" data-group="painCharacteristics" data-value="Numbness">
+              Numbness
+            </button>
+          </div>
+        </div>
+
+        <!-- Pain Mapping -->
+        <div class="pain-section" style="grid-column: 1 / -1">
+          <h3 class="pain-title">Pain Location Mapping</h3>
+
+          <div class="pain-controls">
+            <div class="pain-mark-type pain active" title="Mark pain location">
+              <span class="pain-mark-indicator"></span> Pain
+            </div>
+            <div class="pain-mark-type tenderness" title="Mark tenderness">
+              <span class="pain-mark-indicator"></span> Tenderness
+            </div>
+            <div class="pain-mark-type swelling" title="Mark swelling">
+              <span class="pain-mark-indicator"></span> Swelling
+            </div>
+            <div class="pain-mark-type numbness" title="Mark numbness">
+              <span class="pain-mark-indicator"></span> Numbness
+            </div>
+            <button type="button" class="pain-clear-all">Clear All</button>
+            <span class="pain-count">0 marks placed</span>
+          </div>
+
+          <div class="pain-diagram-container">
+            <div class="pain-svg-wrapper">
+              <svg
+                id="painMappingFront"
+                viewBox="0 0 200 300"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <!-- Body outline (simplified) -->
+                <circle cx="100" cy="50" r="20" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="80" y="70" width="40" height="60" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="60" y="70" width="15" height="80" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="125" y="70" width="15" height="80" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="80" y="130" width="15" height="100" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="105" y="130" width="15" height="100" fill="none" stroke="#999" stroke-width="2" />
+                <text x="100" y="290" text-anchor="middle" font-size="12" fill="#999">
+                  Front
+                </text>
+              </svg>
+              <div class="pain-svg-label">Front View</div>
+            </div>
+
+            <div class="pain-svg-wrapper">
+              <svg
+                id="painMappingBack"
+                viewBox="0 0 200 300"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <!-- Body outline (back) -->
+                <circle cx="100" cy="50" r="20" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="80" y="70" width="40" height="60" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="60" y="70" width="15" height="80" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="125" y="70" width="15" height="80" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="80" y="130" width="15" height="100" fill="none" stroke="#999" stroke-width="2" />
+                <rect x="105" y="130" width="15" height="100" fill="none" stroke="#999" stroke-width="2" />
+                <text x="100" y="290" text-anchor="middle" font-size="12" fill="#999">
+                  Back
+                </text>
+              </svg>
+              <div class="pain-svg-label">Back View</div>
+            </div>
+          </div>
+
+          <div class="pain-note">
+            <label for="painLocationNotes">Pain Location Notes</label>
+            <textarea
+              id="painLocationNotes"
+              placeholder="Describe pain location, intensity, and characteristics"
+            ></textarea>
+          </div>
+
+          <!-- Hidden field for pain marks JSON -->
+          <input type="hidden" id="painMarks" value="[]" />
+        </div>
+
+        <!-- Ashta Vidha Pariksha (Eight-fold Examination) -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <h3 style="margin-bottom: 12px; font-size: 16px;">Ashta Vidha Pariksha (Ayurvedic Assessment)</h3>
+        </div>
+
+        <div class="form-group">
+          <label for="tongue">Tongue (Jihwa)</label>
+          <input type="text" id="tongue" placeholder="Tongue observations (color, coating, texture)" />
+        </div>
+
+        <div class="form-group">
+          <label for="pulse">Pulse (Nadi)</label>
+          <input type="text" id="pulse" placeholder="Pulse characteristics (rate, rhythm, quality)" />
+        </div>
+
+        <div class="form-group">
+          <label for="eyes">Eyes (Drishthi)</label>
+          <input type="text" id="eyes" placeholder="Eye observations (brightness, clarity, color)" />
+        </div>
+
+        <div class="form-group">
+          <label for="nails">Nails (Nakha)</label>
+          <input type="text" id="nails" placeholder="Nail observations (color, texture, shape)" />
+        </div>
+
+        <!-- Dosha Assessment -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <div class="pills-group">
+            <label class="pills-group-label">Dosha Assessment</label>
+            <div class="pills-container">
+              <button class="pill" data-group="dosha" data-value="Vata">
+                Vata
+              </button>
+              <button class="pill" data-group="dosha" data-value="Pitta">
+                Pitta
+              </button>
+              <button class="pill" data-group="dosha" data-value="Kapha">
+                Kapha
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Prakriti -->
+        <div class="form-group">
+          <label for="overallPrakriti">Overall Prakriti</label>
+          <textarea id="overallPrakriti" placeholder="Overall constitutional type and observations"></textarea>
+        </div>
+        </div>
+      </div>
+    
+    <!-- ================================================================
+         CARD 6: INVESTIGATIONS
+         ================================================================ -->
+          <div class="card" data-section="investigations">
+
+            <div class="card-header">
+
+              <h2 class="card-title">Investigations</h2>
+
+              <div class="card-progress">
+
+                <div class="card-badge not-started">
+                  Not Started
+                </div>
+
+                <div class="progress-label">
+                  0%
+                </div>
+
+                <div class="progress-bar" style="width:100%">
+                  <div class="progress-bar-fill" style="width:0%"></div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="card-content investigations-grid">
+
+              <!-- LEFT COLUMN -->
+              <div class="investigation-column">
+
+                <!-- Radiology -->
+
+                <div class="form-group">
+
+                  <div class="pills-group">
+
+                    <label class="pills-group-label">
+                      Radiology Findings
+                    </label>
+
+                    <div class="pills-container">
+
+                      <button
+                        class="pill"
+                        data-group="radiology"
+                        data-value="X-Ray">
+
+                        X-Ray
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="radiology"
+                        data-value="MRI">
+
+                        MRI
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="radiology"
+                        data-value="Ultrasound">
+
+                        Ultrasound
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="radiology"
+                        data-value="Nil">
+
+                        Nil
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="radiologyRemarks">
+
+                    Radiology Remarks
+
+                  </label>
+
+                  <textarea
+                    id="radiologyRemarks"
+                    placeholder="Remarks on radiology findings..."
+                  ></textarea>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="provisionalDiagnosis">
+
+                    Provisional Diagnosis
+
+                  </label>
+
+                  <textarea
+                    id="provisionalDiagnosis"
+                    placeholder="Working diagnosis..."
+                  ></textarea>
+
+                </div>
+
+              </div>
+
+              <!-- RIGHT COLUMN -->
+
+              <div class="investigation-column">
+
+                <!-- Lab -->
+
+                <div class="form-group">
+
+                  <div class="pills-group">
+
+                    <label class="pills-group-label">
+
+                      Laboratory Tests
+
+                    </label>
+
+                    <div class="pills-container">
+
+                      <button
+                        class="pill"
+                        data-group="labTests"
+                        data-value="Blood">
+
+                        Blood
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="labTests"
+                        data-value="Urine">
+
+                        Urine
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="labTests"
+                        data-value="Culture">
+
+                        Culture
+
+                      </button>
+
+                      <button
+                        class="pill"
+                        data-group="labTests"
+                        data-value="Nil">
+
+                        Nil
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="labTestsPrescribed">
+
+                    Lab Tests Prescribed By Doctor
+
+                  </label>
+
+                  <textarea
+                    id="labTestsPrescribed"
+                    placeholder="e.g. CBC, LFT, RFT, HbA1c..."
+                  ></textarea>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="finalDiagnosis">
+
+                    Final Diagnosis
+
+                  </label>
+
+                  <textarea
+                    id="finalDiagnosis"
+                    placeholder="Confirmed diagnosis after investigations..."
+                  ></textarea>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+    <!-- ================================================================
+         CARD 7: TREATMENT PLAN
+         ================================================================ -->
+    <div class="card" data-section="treatment-plan">
+      <div class="card-header">
+        <h2 class="card-title">Treatment Plan</h2>
+        <div class="card-progress">
+          <div class="card-badge not-started">Not Started</div>
+          <div class="progress-label">0%</div>
+          <div class="progress-bar" style="width: 100%">
+            <div class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="form-group">
+          <label for="patientEducation">Patient Education</label>
+          <textarea id="patientEducation" placeholder="Patient education and advice..."></textarea>
+        </div>
+
+        <!-- Medicine Table -->
+        <div class="form-group" style="grid-column: 1 / -1">
+          <label>Prescribed Medicines</label>
+          <div class="medicine-table-wrapper">
+            <table class="medicine-table" id="treatmentMedicineTable">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Dosage</th>
+                  <th>Frequency</th>
+                  <th>Timing</th>
+                  <th>Duration</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="text" data-field="name" placeholder="Medicine" /></td>
+                  <td><input type="text" data-field="dosage" placeholder="Dosage" /></td>
+                  <td><input type="text" data-field="frequency" placeholder="Frequency" /></td>
+                  <td><input type="text" data-field="timing" placeholder="Timing" /></td>
+                  <td><input type="text" data-field="duration" placeholder="Duration" /></td>
+                  <td><button type="button">Delete</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="medicine-table add-row-btn">+ Add Row</button>
+        </div>
+
+        <div class="form-group">
+          <label for="dietAdvice">Diet Advice</label>
+          <textarea id="dietAdvice" placeholder="Dietary recommendations..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="lifestyleChanges">Lifestyle Changes</label>
+          <textarea
+            id="lifestyleChanges"
+            placeholder="Recommended lifestyle modifications..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="yogaPranayama">Yoga / Pranayama</label>
+          <textarea id="yogaPranayama" placeholder="Recommended yoga and breathing exercises..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="treatmentNotes">Treatment Notes</label>
+          <textarea id="treatmentNotes" placeholder="Additional treatment notes..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    
+    
+  
+
+  <!-- ================================================================
+       SCRIPTS
+       ================================================================ -->
+
+  <!-- Schema Normalizer (loads first) -->
+  <script src="schema-normalizer.js"></script>
+
+  <!-- Clinical UI Manager -->
+  <script src="clinical-ui.js"></script>
+
+  <script>
+    // Ensure proper initialization
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.ClinicalUI) {
+        window.ClinicalUI.init();
+      }
+    });
+  </script>
+</body>
+</html>

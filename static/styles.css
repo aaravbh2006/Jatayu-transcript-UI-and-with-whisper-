@@ -1,0 +1,1219 @@
+/* ================================================================
+   Clinical Assessment UI — Styles
+   Design tokens + 7 cards + pills + medicine table + pain SVG + stepper
+   ================================================================ */
+
+/* ================================================================
+   DESIGN TOKENS
+   ================================================================ */
+
+:root {
+  /* Colors — Healthcare Cream+White Theme */
+  /* --bg-primary: #F7F5EF;
+  --bg-card: #FFFFFF;
+  --text-primary: #263238;
+  --text-secondary: #607D8B;
+  --primary-color: #2F6B5F;
+  --secondary-color: #4A8A7A;
+  --border-color: #E0E6E4;
+  --
+  --pill-bg-off: #ECEFF1;
+
+  /* Shadows */
+  /* --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08); */ 
+
+  --bg-primary:#F7F5EF;
+  --bg-card:#FFFFFF;
+
+  --primary-color:#2F6B5F;
+
+  --secondary-color:#4A8A7A;
+
+  --border-color:#E4E8E2;
+
+  --progress-color: rgb(198, 224, 198);
+
+  --pill-bg-off:#ECEFE9;
+
+  --shadow-card:0 2px 6px rgba(0,0,0,0.05);
+
+  /* Border radius */
+  --radius-card: 12px;
+  --radius-input: 10px;
+
+  /* Font family */
+  --font-family: "Inter", Arial, sans-serif;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+}
+
+/* ================================================================
+   RESET & BASE STYLES
+   ================================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+}
+
+body {
+  padding: var(--spacing-lg);
+}
+
+/* ================================================================
+   TYPOGRAPHY
+   ================================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xs);
+  font-size: 14px;
+}
+
+/* ================================================================
+   FORM ELEMENTS
+   ================================================================ */
+
+input,
+textarea,
+select {
+  border: 1.5px solid #DCE3DD;
+  border-radius: 12px;
+  background: #FFFFFF;
+  height: 46px;
+  font-size: 14px;
+  padding: 12px 14px;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  transition: border-color 0.2s, outline 0.2s;
+}
+
+textarea {
+  height: auto;
+  min-height: 56px;
+  line-height: 1.5;
+  resize: vertical;
+  max-width: 100%;
+}
+
+textarea.large {
+  min-height: 90px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(47, 107, 95, 0.1);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: none;
+  border-radius: var(--radius-input);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+button:active {
+  opacity: 0.85;
+}
+
+/* ================================================================
+   CLINICAL ASSESSMENT LAYOUT
+   ================================================================ */
+
+.clinical-container {
+  max-width: 1400px;
+  margin: auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+/* Stepper Container */
+.stepper-container {
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stepper {
+  margin-top: 16px;
+}
+
+/* Completion Header */
+.completion-header {
+  margin-top: 8px;
+  margin-bottom: 28px;
+  background-color: var(--bg-card);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-lg);
+}
+
+.completion-header h1 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.completion-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.progress-bar-small {
+  width: 150px;
+  height: 6px;
+  background-color: var(--pill-bg-off);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-small-fill {
+  height: 100%;
+  background-color: var(--progress-color);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.completion-percent {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 50px;
+}
+
+/* ================================================================
+   CARDS (7 sections)
+   ================================================================ */
+
+.card {
+  background: #FFFFFF;
+  border: 1px solid #EDF0EA;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: var(--spacing-xl);
+  transition: box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+input,
+textarea,
+select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 56px;
+  padding: 12px 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: #B7C8BE;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.card-badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: var(--pill-bg-off);
+  color: var(--text-secondary);
+}
+
+.card-badge.not-started {
+  background-color: #ECEFF1;
+  color: #455A64;
+  font-weight: 600;
+}
+
+.card-badge.in-progress {
+  background-color: #F4B942;
+  color: #2C2C2C;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(244, 185, 66, 0.3);
+}
+
+.card-badge.completed {
+  background-color: #2F7D68;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.card-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  align-items: flex-end;
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.progress-bar {
+  width: 120px;
+  height: 4px;
+  background-color: var(--pill-bg-off);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--progress-color);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.card-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* Specialized History 2-column layout */
+[data-section="specialized-history"] .card-content {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Pills group wrapper */
+.pills-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+@media (max-width: 900px) {
+  [data-section="specialized-history"] .card-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ================================================================
+   PILLS & PILL GROUPS
+   ================================================================ */
+
+.pills-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-lg);
+}
+
+.pills-group-label {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-md);
+  font-size: 14px;
+}
+
+.pills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.pill {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background-color: var(--pill-bg-off);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.pill:hover {
+  background-color: #DCE8E2;
+}
+
+.pill.selected {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.pill.selected:hover {
+  background-color: #2A6156;
+}
+
+.pill:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(47, 107, 95, 0.2);
+}
+
+/* ================================================================
+   MEDICINE TABLE
+   ================================================================ */
+
+.medicine-table-wrapper {
+  margin-bottom: var(--spacing-lg);
+  overflow-x: auto;
+}
+
+.medicine-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.medicine-table thead {
+  background-color: #f9fafb;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.medicine-table th {
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.medicine-table td {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.medicine-table tbody tr:hover {
+  background-color: #fafbfb;
+}
+
+.medicine-table input {
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 13px;
+}
+
+.medicine-table button {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background-color: #ff6b6b;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.medicine-table button:hover {
+  background-color: #ff5252;
+}
+
+.medicine-table .add-row-btn {
+  background-color: var(--primary-color);
+  color: white;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-size: 13px;
+}
+
+.medicine-table .add-row-btn:hover {
+  background-color: var(--secondary-color);
+}
+
+/* ================================================================
+   PAIN MAPPING
+   ================================================================ */
+
+.pain-section {
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+}
+
+.pain-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.pain-controls {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pain-mark-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 2px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.pain-mark-type.pain {
+  background-color: #ffebee;
+  color: #c62828;
+  border-color: #ef5350;
+}
+
+.pain-mark-type.pain.active {
+  background-color: #ef5350;
+  color: white;
+  border-color: #ef5350;
+}
+
+.pain-mark-type.tenderness {
+  background-color: #fff3e0;
+  color: #e65100;
+  border-color: #ff9800;
+}
+
+.pain-mark-type.tenderness.active {
+  background-color: #ff9800;
+  color: white;
+  border-color: #ff9800;
+}
+
+.pain-mark-type.swelling {
+  background-color: #fff3e0;
+  color: #e65100;
+  border-color: #ff9800;
+}
+
+.pain-mark-type.swelling.active {
+  background-color: #ff9800;
+  color: white;
+  border-color: #ff9800;
+}
+
+.pain-mark-type.numbness {
+  background-color: #e3f2fd;
+  color: #0277bd;
+  border-color: #2196f3;
+}
+
+.pain-mark-type.numbness.active {
+  background-color: #2196f3;
+  color: white;
+  border-color: #2196f3;
+}
+
+.pain-mark-indicator {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: var(--spacing-xs);
+}
+
+.pain-mark-type.pain .pain-mark-indicator {
+  background-color: #ef5350;
+}
+
+.pain-mark-type.tenderness .pain-mark-indicator {
+  background-color: #ff9800;
+}
+
+.pain-mark-type.swelling .pain-mark-indicator {
+  background-color: #ff9800;
+}
+
+.pain-mark-type.numbness .pain-mark-indicator {
+  background-color: #2196f3;
+}
+
+.pain-clear-all {
+  background-color: var(--text-secondary);
+  color: white;
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: 13px;
+  border: none;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.pain-clear-all:hover {
+  background-color: var(--text-primary);
+}
+
+.pain-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.pain-diagram-container {
+  display: flex;
+  gap: var(--spacing-2xl);
+  justify-content: center;
+  margin: var(--spacing-xl) 0;
+  flex-wrap: wrap;
+}
+
+.pain-svg-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.pain-svg-label {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: var(--spacing-md);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#painMappingFront,
+#painMappingBack {
+  width: 200px;
+  height: 300px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: #fafbfb;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.pain-note {
+  margin-top: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.pain-note label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+#painLocationNotes {
+  min-height: 100px;
+}
+
+/* Hidden field for pain marks JSON */
+#painMarks {
+  display: none;
+}
+
+/* ================================================================
+   STEPPER / PROGRESS TRACKER
+   ================================================================ */
+
+.stepper-container {
+  margin-top: var(--spacing-2xl);
+  padding-top: var(--spacing-2xl);
+  border-top: 2px solid var(--border-color);
+}
+
+.stepper-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.stepper::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--border-color);
+  z-index: 0;
+}
+
+.stepper-step {
+  flex: 1;
+  min-width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.stepper-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--pill-bg-off);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+  transition: all 0.2s;
+}
+
+.stepper-step.completed .stepper-circle {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.stepper-step.completed .stepper-circle::before {
+  content: "✓";
+}
+
+.stepper-step.completed .stepper-circle {
+  font-size: 20px;
+}
+
+.stepper-step.in-progress .stepper-circle {
+  background-color: var(--progress-color);
+  border-color: var(--progress-color);
+  color: green;
+}
+
+.stepper-step.not-started .stepper-circle {
+  background-color: var(--pill-bg-off);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.stepper-label {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  width: 100%;
+}
+
+.stepper-status {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: var(--spacing-xs);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ================================================================
+   RESPONSIVE DESIGN
+   ================================================================ */
+
+@media (max-width: 768px) {
+  body {
+    padding: var(--spacing-md);
+  }
+
+  .card {
+    padding: var(--spacing-lg);
+  }
+
+  .card-content {
+    grid-template-columns: 1fr;
+  }
+
+  .completion-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pain-diagram-container {
+    flex-direction: column;
+    gap: var(--spacing-lg);
+  }
+
+  #painMappingFront,
+  #painMappingBack {
+    width: 100%;
+    max-width: 250px;
+  }
+
+  .stepper {
+    flex-wrap: wrap;
+  }
+
+  .stepper::before {
+    display: none;
+  }
+
+  .stepper-step {
+    flex: 0 1 calc(50% - var(--spacing-sm));
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--spacing-md);
+  }
+
+  .completion-header {
+    gap: var(--spacing-md);
+  }
+
+  .progress-bar-small {
+    width: 100px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .card-progress {
+    align-items: flex-start;
+  }
+
+  .pills-container {
+    gap: var(--spacing-xs);
+  }
+
+  .pill {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 12px;
+  }
+
+  .medicine-table th,
+  .medicine-table td {
+    padding: var(--spacing-sm);
+    font-size: 12px;
+  }
+
+  .pain-controls {
+    gap: var(--spacing-xs);
+  }
+
+  .pain-mark-type {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 12px;
+  }
+
+  .stepper-step {
+    flex: 0 1 calc(50% - var(--spacing-xs));
+    min-width: 80px;
+  }
+
+  .stepper-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .stepper-label {
+    font-size: 11px;
+  }
+}
+
+/* ================================================================
+   ACCESSIBILITY
+   ================================================================ */
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.stepper-circle:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  :root {
+    --border-color: #666;
+    --text-secondary: #333;
+  }
+
+  .pill {
+    border: 2px solid var(--border-color);
+  }
+
+  .pill.selected {
+    border: 2px solid var(--primary-color);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode support (optional) */
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: #1a1a1a;
+    --bg-card: #2d2d2d;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --border-color: #424242;
+    --pill-bg-off: #3a3a3a;
+  }
+
+  input,
+  textarea,
+  select {
+    background-color: #3a3a3a;
+    color: #e0e0e0;
+  }
+} */
+
+/* ================================================================
+   UTILITY CLASSES
+   ================================================================ */
+
+.hidden {
+  display: none !important;
+}
+
+.visible {
+  display: block !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-xs {
+  margin-top: var(--spacing-xs);
+}
+
+.mt-sm {
+  margin-top: var(--spacing-sm);
+}
+
+.mt-md {
+  margin-top: var(--spacing-md);
+}
+
+.mt-lg {
+  margin-top: var(--spacing-lg);
+}
+
+.mt-xl {
+  margin-top: var(--spacing-xl);
+}
+
+.mb-xs {
+  margin-bottom: var(--spacing-xs);
+}
+
+.mb-sm {
+  margin-bottom: var(--spacing-sm);
+}
+
+.mb-md {
+  margin-bottom: var(--spacing-md);
+}
+
+.mb-lg {
+  margin-bottom: var(--spacing-lg);
+}
+
+.mb-xl {
+  margin-bottom: var(--spacing-xl);
+}
+
+.gap-xs {
+  gap: var(--spacing-xs);
+}
+
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+
+.gap-md {
+  gap: var(--spacing-md);
+}
+
+.gap-lg {
+  gap: var(--spacing-lg);
+}
+
+
+/* Optimizations */
+/* CARD 6 OPTIMIZATION */
+
+.investigations-grid{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:22px;
+
+margin-top:16px;
+
+align-items:start;
+
+}
+
+.investigation-column{
+
+display:flex;
+
+flex-direction:column;
+
+gap:12px;
+
+}
+
+.investigation-column textarea{
+
+min-height:42px;
+
+height:42px;
+
+resize:none;
+
+}
+
+.investigation-column .form-group{
+
+margin-bottom:0;
+
+}
+
+.investigation-column .pills-container{
+
+margin-top:6px;
+
+}
+
+@media (max-width:900px){
+
+.investigations-grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+/* CARD 5 OPTIMIZATION */
+
+.balance-row{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr 1fr 2fr;
+
+gap:16px;
+
+}
+
+.pain-top-row{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr;
+
+gap:18px;
+
+}
+
+.pain-layout{
+
+display:grid;
+
+grid-template-columns:
+1.2fr 1fr;
+
+gap:24px;
+
+margin-top:18px;
+
+}
+
+.ayur-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(4,1fr);
+
+gap:14px;
+
+}
+
+.full{
+
+grid-column:1/-1;
+
+}
+
+.remarks-box textarea{
+
+height:48px;
+
+min-height:48px;
+
+}
+
+#painLocationNotes{
+
+min-height:130px;
+
+}
+
+#overallPrakriti{
+
+height:56px;
+
+}
+
+@media(max-width:900px){
+
+.balance-row,
+.pain-top-row,
+.pain-layout,
+.ayur-grid{
+
+grid-template-columns:1fr;
+
+}
+
+}

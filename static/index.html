@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jatayu Offline Healthcare Audio Pipeline</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="activity" class="neon-glow-icon"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Jatayu</h1>
+                    <span class="sub-logo">Offline Healthcare Audio Pipeline</span>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="status-dot online"></span>
+                <span class="status-text">Fully Offline Backend</span>
+            </div>
+        </header>
+
+        <!-- Main Body Grid -->
+        <div class="app-grid">
+            <!-- Sidebar: Controls & Stats -->
+            <aside class="sidebar-panel">
+                <!-- Recording Card -->
+                <div class="glass-card record-card">
+                    <h2>Session Control</h2>
+                    
+                    <div class="record-btn-container">
+                        <button id="record-btn" class="record-btn idle">
+                            <i data-lucide="mic" class="btn-icon"></i>
+                        </button>
+                        <div class="pulse-ring"></div>
+                    </div>
+                    
+                    <div class="status-indicator">
+                        <span id="session-status" class="badge idle">Idle</span>
+                        <div id="recording-timer" class="timer">00:00</div>
+                    </div>
+
+                    <div class="control-actions">
+                        <button id="stop-btn" class="action-btn stop-btn" disabled>
+                            <i data-lucide="square" class="btn-icon-s"></i> Stop & Finalize
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Card -->
+                <div class="glass-card settings-card">
+                    <h2>Configuration</h2>
+                    
+                    <div class="setting-group">
+                        <label for="interval-select">
+                            <i data-lucide="clock" class="setting-icon"></i> Chunk Upload Interval
+                        </label>
+                        <div class="select-wrapper">
+                            <select id="interval-select">
+                                <option value="5000">5 Seconds (Testing)</option>
+                                <option value="10000" selected>10 Seconds (Testing)</option>
+                                <option value="30000">30 Seconds</option>
+                                <option value="60000">1 Minute</option>
+                                <option value="300000">5 Minutes (Production)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>
+                            <i data-lucide="cpu" class="setting-icon"></i> Local Whisper Model
+                        </label>
+                        <div class="readonly-value">faster-whisper (small, CPU)</div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>
+                            <i data-lucide="shield" class="setting-icon"></i> VAD (Silero) Filter
+                        </label>
+                        <div class="readonly-value">Enabled (vad_filter=True)</div>
+                    </div>
+                </div>
+
+                <!-- Session Stats -->
+                <div class="glass-card stats-card">
+                    <h2>Active Session info</h2>
+                    <div class="stat-row">
+                        <span class="stat-label">Session ID:</span>
+                        <span id="session-id-display" class="stat-value text-truncate">No active session</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Uploaded Chunks:</span>
+                        <span id="chunks-count" class="stat-value">0</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area: Transcript & Output -->
+            <main class="content-panel">
+                <!-- Rolling Transcript -->
+                <div class="glass-card transcript-card">
+                    <div class="card-header">
+                        <h2>Live Rolling Transcript</h2>
+                        <button id="clear-transcript-btn" class="icon-action-btn" title="Clear console display">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="transcript-container" class="transcript-display">
+                        <div class="empty-state">
+                            <i data-lucide="message-square" class="empty-icon animate-pulse"></i>
+                            <p>Click the microphone button to start recording.</p>
+                            <p class="empty-sub">Audio will be transcribed locally every few minutes and build up in real-time.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Panel -->
+                <div class="glass-card summary-card">
+                    <h2>Structured Clinical Summary</h2>
+                    <div id="summary-container" class="summary-display">
+                        <div class="empty-state">
+                            <i data-lucide="file-text" class="empty-icon"></i>
+                            <p>Awaiting session completion.</p>
+                            <p class="empty-sub">Stop the recording session to trigger the local Llama summary generator.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
