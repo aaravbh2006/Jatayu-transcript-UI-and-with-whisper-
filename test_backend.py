@@ -8,7 +8,7 @@ AUDIO_FILE_PATH = os.path.join("audio", "proper_test.m4a")
 
 def wait_for_server(timeout=30):
     """Polls the server until it is ready."""
-    print("Waiting for FastAPI server to start and load Whisper model...")
+    print("Waiting for FastAPI server to start...")
     start_time = time.time()
     while time.time() - start_time < timeout:
         try:
@@ -44,8 +44,8 @@ def main():
             print(f"Server Output:\n{stdout}")
             return
 
-        # Start HTTP client session
-        with httpx.Client(timeout=60.0) as client:
+        # Start HTTP client session with longer timeout for Pyannote + Google STT
+        with httpx.Client(timeout=180.0) as client:
             # 1. Start session
             print("\n--- 1. Starting Session ---")
             res = client.post(f"{API_URL}/session/start")

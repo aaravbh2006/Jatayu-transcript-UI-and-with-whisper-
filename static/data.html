@@ -6,7 +6,7 @@
   <title>Clinical Assessment Record</title>
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
 
   <!-- Google Font: Inter -->
   <link
@@ -1107,19 +1107,719 @@
        SCRIPTS
        ================================================================ -->
 
-  <!-- Schema Normalizer (loads first) -->
-  <script src="schema-normalizer.js"></script>
+  <!-- Form auto-populate (canonical schema) + thin SchemaUtils adapter -->
+  <script src="/static/form-auto-populate.js"></script>
+  <script src="/static/schema-normalizer.js"></script>
 
   <!-- Clinical UI Manager -->
-  <script src="clinical-ui.js"></script>
+  <script src="/static/clinical-ui.js"></script>
 
   <script>
-    // Ensure proper initialization
     document.addEventListener("DOMContentLoaded", () => {
-      if (window.ClinicalUI) {
-        window.ClinicalUI.init();
-      }
+      if (window.ClinicalUI) window.ClinicalUI.init();
     });
   </script>
+
+  <!-- ================================================================
+       RECORDING PANEL
+       ================================================================ -->
+  <style>
+    .rec-panel {
+      position: fixed; bottom: 28px; right: 28px; width: 360px;
+      background: rgba(15,17,26,0.96); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(99,102,241,0.15);
+      overflow: hidden; z-index: 9000; font-family: 'Inter', sans-serif;
+      transition: box-shadow 0.3s;
+    }
+    .rec-panel.is-recording {
+      box-shadow: 0 0 0 2px rgba(239,68,68,0.6), 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .rec-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer; user-select: none;
+    }
+    .rec-panel-header-left { display: flex; align-items: center; gap: 10px; }
+    .rec-mic-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .rec-mic-icon.pulse { animation: micPulse 1s ease-in-out infinite; }
+    @keyframes micPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+      50%      { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+    }
+    .rec-title { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+    .rec-badge {
+      font-size: 10px; font-weight: 600; padding: 2px 8px;
+      border-radius: 20px; background: rgba(255,255,255,0.08); color: #94a3b8;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .rec-badge.active  { background: rgba(239,68,68,0.2);  color: #ef4444; }
+    .rec-badge.done    { background: rgba(34,197,94,0.2);  color: #22c55e; }
+    .rec-badge.thinking{ background: rgba(99,102,241,0.2); color: #818cf8; }
+    .rec-panel-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .rec-timer { font-size: 22px; font-weight: 700; color: #f1f5f9; letter-spacing: 1px; }
+    .rec-timer.active { color: #ef4444; }
+    .rec-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rec-btn {
+      flex: 1; min-width: 100px; padding: 9px 0; border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+    .rec-btn:active { transform: scale(.97); }
+    .rec-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .rec-btn.start { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: #fff; }
+    .rec-btn.stop  { background: linear-gradient(135deg,#ef4444,#f97316); color: #fff; }
+    .rec-select {
+      padding: 7px 10px; border-radius: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: #cbd5e1; font-size: 12px; cursor: pointer;
+    }
+    .rec-tx-box {
+      max-height: 160px; overflow-y: auto; background: rgba(255,255,255,0.03);
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); padding: 10px;
+    }
+    .rec-chunk { margin-bottom: 8px; }
+    .rec-chunk-meta { font-size: 10px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+    .rec-chunk-meta.err { color: #ef4444; }
+    .rec-chunk-line { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .rec-toast {
+      display: none; padding: 8px 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 500;
+    }
+    .rec-toast.success { background: rgba(34,197,94,0.15);  color: #22c55e; }
+    .rec-toast.error   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+    /* Ollama overlay spinner */
+    .rec-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+      z-index: 9999; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+    }
+    .rec-overlay.visible { display: flex; }
+    .rec-spinner {
+      width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: #6366f1; border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .rec-overlay-text { color: #f1f5f9; font-size: 15px; font-weight: 600; }
+    .rec-overlay-sub  { color: #94a3b8; font-size: 12px; }
+    /* Mode toggle (Mic / Paste) */
+    .rec-mode-toggle {
+      display: flex; gap: 4px; padding: 4px;
+      background: rgba(255,255,255,0.04); border-radius: 10px;
+    }
+    .rec-mode-btn {
+      flex: 1; padding: 6px 0; border: none; border-radius: 8px;
+      background: transparent; color: #94a3b8; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .rec-mode-btn:hover { color: #e2e8f0; background: rgba(255,255,255,0.06); }
+    .rec-mode-btn.active {
+      background: rgba(99,102,241,0.2); color: #a5b4fc;
+      box-shadow: 0 0 0 1px rgba(99,102,241,0.3);
+    }
+    /* Paste transcript textarea */
+    .rec-paste-area {
+      width: 100%; box-sizing: border-box; min-height: 120px; max-height: 250px;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.08); font-size: 12px;
+      font-family: 'Inter', monospace; line-height: 1.5; resize: vertical;
+      transition: border-color 0.2s;
+    }
+    .rec-paste-area::placeholder { color: #64748b; }
+    .rec-paste-area:focus {
+      outline: none; border-color: rgba(99,102,241,0.5);
+      box-shadow: 0 0 0 2px rgba(99,102,241,0.1);
+    }
+  </style>
+
+  <!-- Overlay spinner (shown while Ollama thinks) -->
+  <div class="rec-overlay" id="recOverlay">
+    <div class="rec-spinner"></div>
+    <div class="rec-overlay-text">Generating clinical notes…</div>
+    <div class="rec-overlay-sub">llama3.2:3b is reading the transcript</div>
+  </div>
+
+  <!-- Floating recorder panel -->
+  <div class="rec-panel" id="recPanel">
+    <div class="rec-panel-header" id="recPanelHeader">
+      <div class="rec-panel-header-left">
+        <div class="rec-mic-icon" id="recMicIcon">🎙️</div>
+        <div class="rec-title">Voice Recorder</div>
+      </div>
+      <span class="rec-badge" id="recBadge">Idle</span>
+    </div>
+    <div class="rec-panel-body" id="recPanelBody">
+      <!-- Mode toggle: Mic vs Paste -->
+      <div class="rec-mode-toggle">
+        <button class="rec-mode-btn active" id="recModeMic" title="Record from microphone">🎙️ Mic</button>
+        <button class="rec-mode-btn" id="recModePaste" title="Paste transcript text">📋 Paste</button>
+      </div>
+
+      <!-- Mic mode controls -->
+      <div id="recMicSection">
+        <div class="rec-timer" id="recTimer">00:00</div>
+        <div class="rec-controls">
+          <button class="rec-btn start" id="recStartBtn">▶ Start</button>
+          <button class="rec-btn stop"  id="recStopBtn" disabled>■ Stop &amp; Finalise</button>
+        </div>
+        <div class="rec-controls">
+          <label style="font-size:11px;color:#475569;">Chunk every:</label>
+          <select class="rec-select" id="recIntervalSelect">
+            <option value="10000">10 sec (test)</option>
+            <option value="60000">1 min</option>
+            <option value="300000" selected>5 min</option>
+            <option value="600000">10 min</option>
+          </select>
+        </div>
+        <div class="rec-tx-box" id="recTxBox">
+          <div style="color:#334155;font-size:12px;font-style:italic;" id="recEmptyMsg">
+            Transcript will appear here…
+          </div>
+        </div>
+      </div>
+
+      <!-- Paste mode controls -->
+      <div id="recPasteSection" style="display:none;">
+        <textarea id="recPasteArea" class="rec-paste-area" rows="8"
+          placeholder="Paste your transcript here…&#10;&#10;Example:&#10;Patient: I have chest pain and I take metformin 500mg twice daily.&#10;Doctor: I am prescribing aspirin 75mg once daily."></textarea>
+        <button class="rec-btn start" id="recPasteSubmitBtn" style="width:100%;">🚀 Process Transcript</button>
+      </div>
+
+      <div class="rec-toast" id="recToast"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const panel       = document.getElementById('recPanel');
+    const header      = document.getElementById('recPanelHeader');
+    const body        = document.getElementById('recPanelBody');
+    const micIcon     = document.getElementById('recMicIcon');
+    const badge       = document.getElementById('recBadge');
+    const timerEl     = document.getElementById('recTimer');
+    const startBtn    = document.getElementById('recStartBtn');
+    const stopBtn     = document.getElementById('recStopBtn');
+    const intervalSel = document.getElementById('recIntervalSelect');
+    const txBox       = document.getElementById('recTxBox');
+    const toastEl     = document.getElementById('recToast');
+    const overlay     = document.getElementById('recOverlay');
+    let emptyMsg      = document.getElementById('recEmptyMsg');
+
+    /* -- Paste mode elements -- */
+    const modeMicBtn    = document.getElementById('recModeMic');
+    const modePasteBtn  = document.getElementById('recModePaste');
+    const micSection    = document.getElementById('recMicSection');
+    const pasteSection  = document.getElementById('recPasteSection');
+    const pasteArea     = document.getElementById('recPasteArea');
+    const pasteSubmit   = document.getElementById('recPasteSubmitBtn');
+
+    let _sessionId, _mediaRecorder, _micStream;
+    let _isRecording  = false;
+    let _chunkIndex   = 0;
+    let _activeUploads= 0;
+    let _chunkIvId, _timerIvId, _startTime;
+
+    /* -- collapse/expand panel body -- */
+    header.addEventListener('click', () => {
+      body.style.display = body.style.display === 'none' ? '' : 'none';
+    });
+
+    /* -- timer helpers -- */
+    const fmt = ms => {
+      const s = Math.floor(ms / 1000);
+      return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    };
+
+    function setStatus(text, cls = '') {
+      badge.textContent  = text;
+      badge.className    = 'rec-badge' + (cls ? ' ' + cls : '');
+    }
+    function showToast(msg, type) {
+      toastEl.textContent = msg;
+      toastEl.className   = 'rec-toast ' + type;
+      toastEl.style.display = 'block';
+    }
+    function clearToast() { toastEl.style.display = 'none'; }
+
+    function addChunkBubble(index) {
+      if (emptyMsg) { emptyMsg.remove(); emptyMsg = null; }
+      const div = document.createElement('div');
+      div.id        = 'rb-' + index;
+      div.className = 'rec-chunk';
+      div.innerHTML = `<div class="rec-chunk-meta">Chunk #${index} — Transcribing…</div>`;
+      txBox.appendChild(div);
+      txBox.scrollTop = txBox.scrollHeight;
+      return div;
+    }
+
+    function updateChunkBubble(index, lines, isError) {
+      const div = document.getElementById('rb-' + index);
+      if (!div) return;
+      const meta = div.querySelector('.rec-chunk-meta');
+      if (isError) {
+        meta.className   = 'rec-chunk-meta err';
+        meta.textContent = `Chunk #${index} — Error`;
+        return;
+      }
+      meta.textContent = `Chunk #${index}`;
+      if (!lines || !lines.length) {
+        div.insertAdjacentHTML('beforeend',
+          '<div class="rec-chunk-line" style="color:#334155;font-style:italic">[No speech detected]</div>');
+        return;
+      }
+      lines.forEach(line => {
+        div.insertAdjacentHTML('beforeend',
+          `<div class="rec-chunk-line">${line}</div>`);
+      });
+      txBox.scrollTop = txBox.scrollHeight;
+    }
+
+    /* -- Start -- */
+    async function startSession() {
+      clearToast();
+      try {
+        _micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        showToast('Microphone access denied: ' + e.message, 'error'); return;
+      }
+
+      setStatus('Starting…');
+      try {
+        const res = await fetch('/session/start', { method: 'POST' });
+        if (!res.ok) throw new Error(res.statusText);
+        const d   = await res.json();
+        _sessionId   = d.session_id;
+        _chunkIndex  = 0;
+        _isRecording = true;
+      } catch (e) {
+        showToast('Failed to start: ' + e.message, 'error');
+        _micStream.getTracks().forEach(t => t.stop()); return;
+      }
+
+      startBtn.disabled    = true;
+      stopBtn.disabled     = false;
+      intervalSel.disabled = true;
+      setStatus('Recording', 'active');
+      micIcon.classList.add('pulse');
+      panel.classList.add('is-recording');
+      txBox.innerHTML = '';
+      emptyMsg = null;
+
+      _startTime = Date.now();
+      timerEl.className  = 'rec-timer active';
+      _timerIvId = setInterval(() => { timerEl.textContent = fmt(Date.now() - _startTime); }, 1000);
+
+      _mediaRecorder = new MediaRecorder(_micStream);
+      _mediaRecorder.ondataavailable = async ev => {
+        if (ev.data && ev.data.size > 0) {
+          const idx = _chunkIndex++;
+          uploadChunk(ev.data, idx);
+        }
+      };
+      _mediaRecorder.onstop = () => { if (_isRecording) _mediaRecorder.start(); };
+      _mediaRecorder.start();
+
+      const ms = parseInt(intervalSel.value);
+      _chunkIvId = setInterval(() => {
+        if (_mediaRecorder && _mediaRecorder.state === 'recording') _mediaRecorder.stop();
+      }, ms);
+    }
+
+    /* -- Chunk upload -- */
+    async function uploadChunk(blob, index) {
+      if (!_sessionId) return;
+      _activeUploads++;
+      addChunkBubble(index);
+
+      const form = new FormData();
+      form.append('chunk_index', index);
+      const ext = (_mediaRecorder?.mimeType?.includes('mp4')) ? 'mp4' : 'webm';
+      form.append('file', blob, `chunk_${index}.${ext}`);
+
+      try {
+        const res  = await fetch(`/session/${_sessionId}/chunk`, { method: 'POST', body: form });
+        if (!res.ok) throw new Error(res.statusText);
+        const data = await res.json();
+        updateChunkBubble(index, data.chunk_lines || [], false);
+      } catch (e) {
+        updateChunkBubble(index, null, true);
+        console.error('Chunk upload error:', e);
+      } finally {
+        _activeUploads--;
+      }
+    }
+
+    /* -- Stop -- */
+    async function stopSession() {
+      if (!_isRecording) return;
+      _isRecording = false;
+
+      clearInterval(_chunkIvId);
+      clearInterval(_timerIvId);
+      timerEl.className = 'rec-timer';
+      setStatus('Stopping…');
+
+      // Wait for final MediaRecorder chunk
+      if (_mediaRecorder && _mediaRecorder.state !== 'inactive') {
+        await new Promise(resolve => {
+          _mediaRecorder.onstop = () => resolve();
+          _mediaRecorder.stop();
+        });
+      }
+      _micStream?.getTracks().forEach(t => t.stop());
+
+      // Wait for in-flight uploads
+      setStatus('Finishing…');
+      while (_activeUploads > 0) await new Promise(r => setTimeout(r, 200));
+
+      // Call /stop
+      let finalTranscript = '';
+      try {
+        const res = await fetch(`/session/${_sessionId}/stop`, { method: 'POST' });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || res.statusText);
+        }
+        const data      = await res.json();
+        finalTranscript = data.final_transcript || '';
+        setStatus('Done', 'done');
+      } catch (e) {
+        showToast('Stop error: ' + e.message, 'error');
+        resetUI(); return;
+      }
+
+      resetUI();
+
+      if (finalTranscript.trim()) {
+        // Run sequentially to prevent local Ollama from thrashing/timing out on a single GPU
+        await callOllamaAndPopulate(finalTranscript);
+        if (window.SummaryPanel) window.SummaryPanel.generate(finalTranscript);
+      } else {
+        showToast('No transcript captured — nothing to send to Ollama.', 'error');
+      }
+    }
+
+    /* -- Ollama → form population -- */
+    async function callOllamaAndPopulate(transcript) {
+      overlay.classList.add('visible');
+      setStatus('Thinking…', 'thinking');
+      try {
+        const res = await fetch('/ollama/summarize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transcript }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || res.statusText);
+        }
+        const data = await res.json();
+        console.log('[DEBUG FRONTEND] callOllamaAndPopulate response:', data);
+        const populateFn =
+          window.FormAutoPopulateService?.populate ||
+          window.SchemaUtils?.populate;
+        if (populateFn) {
+          const resPop = populateFn(data.jeena_sikho, { transcript });
+          console.log('[DEBUG FRONTEND] populateFn returned:', resPop);
+          showToast('✓ Clinical form auto-populated from recording!', 'success');
+          setStatus('Done', 'done');
+          document.querySelector('.card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          showToast('SchemaUtils not loaded — cannot populate form.', 'error');
+        }
+      } catch (e) {
+        console.error('[RecPanel] Ollama error:', e);
+        showToast('Ollama error: ' + e.message, 'error');
+        setStatus('Idle');
+      } finally {
+        overlay.classList.remove('visible');
+      }
+    }
+
+    function resetUI() {
+      startBtn.disabled    = false;
+      stopBtn.disabled     = true;
+      intervalSel.disabled = false;
+      micIcon.classList.remove('pulse');
+      panel.classList.remove('is-recording');
+      timerEl.textContent = '00:00';
+    }
+
+    startBtn.addEventListener('click', startSession);
+    stopBtn.addEventListener('click',  stopSession);
+
+    /* -- Mode toggle (Mic ↔ Paste) -- */
+    modeMicBtn.addEventListener('click', () => {
+      if (modeMicBtn.classList.contains('active')) return;
+      modeMicBtn.classList.add('active');
+      modePasteBtn.classList.remove('active');
+      micSection.style.display = '';
+      pasteSection.style.display = 'none';
+    });
+    modePasteBtn.addEventListener('click', () => {
+      if (_isRecording) { showToast('Stop recording first before switching modes.', 'error'); return; }
+      if (modePasteBtn.classList.contains('active')) return;
+      modePasteBtn.classList.add('active');
+      modeMicBtn.classList.remove('active');
+      micSection.style.display = 'none';
+      pasteSection.style.display = '';
+      pasteArea.focus();
+    });
+
+    /* -- Paste submit -- */
+    pasteSubmit.addEventListener('click', async () => {
+      const text = pasteArea.value.trim();
+      if (!text) { showToast('Paste a transcript first.', 'error'); return; }
+      clearToast();
+      pasteSubmit.disabled = true;
+      pasteSubmit.textContent = '⏳ Processing…';
+      try {
+        await callOllamaAndPopulate(text);
+        if (window.SummaryPanel) window.SummaryPanel.generate(text);
+      } finally {
+        pasteSubmit.disabled = false;
+        pasteSubmit.textContent = '🚀 Process Transcript';
+      }
+    });
+  })();
+  </script>
+
+  <!-- ================================================================
+       CONVERSATION SUMMARY PANEL
+       ================================================================ -->
+  <style>
+    .sum-panel {
+      position: fixed; bottom: 28px; right: 408px; width: 340px;
+      background: rgba(15,17,26,0.96); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(16,185,129,0.12);
+      overflow: hidden; z-index: 8900; font-family: 'Inter', sans-serif;
+    }
+    .sum-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer; user-select: none;
+    }
+    .sum-header-left { display: flex; align-items: center; gap: 10px; }
+    .sum-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .sum-title { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+    .sum-badge {
+      font-size: 10px; font-weight: 600; padding: 2px 8px;
+      border-radius: 20px; background: rgba(255,255,255,0.08); color: #94a3b8;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .sum-badge.ready   { background: rgba(16,185,129,0.2);  color: #10b981; }
+    .sum-badge.loading { background: rgba(99,102,241,0.2);  color: #818cf8; }
+    .sum-badge.error   { background: rgba(239,68,68,0.2);   color: #ef4444; }
+    .sum-body {
+      padding: 14px 18px 18px; display: flex; flex-direction: column;
+      gap: 10px; max-height: 480px; overflow-y: auto;
+    }
+    .sum-refresh-row { display: flex; align-items: center; justify-content: space-between; }
+    .sum-refresh-btn {
+      padding: 6px 14px; border: none; border-radius: 8px; cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-size: 11px; font-weight: 600; transition: opacity .2s;
+    }
+    .sum-refresh-btn:hover { opacity: .85; }
+    .sum-refresh-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .sum-hint { font-size: 10px; color: #475569; }
+    .sum-urgency-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: .4px;
+    }
+    .sum-urgency-badge.Low    { background: rgba(34,197,94,0.15);  color: #22c55e; }
+    .sum-urgency-badge.Medium { background: rgba(234,179,8,0.15);  color: #eab308; }
+    .sum-urgency-badge.High   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+    .sum-section { display: flex; flex-direction: column; gap: 4px; }
+    .sum-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .8px; color: #475569;
+    }
+    .sum-section-value { font-size: 12px; color: #cbd5e1; line-height: 1.55; }
+    .sum-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 3px; }
+    .sum-bullets li::before { content: '›'; margin-right: 6px; color: #10b981; font-weight: 700; }
+    .sum-bullets li { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .sum-divider { border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 2px 0; }
+    .sum-empty { font-size: 12px; color: #334155; font-style: italic; text-align: center; padding: 16px 0; }
+    .sum-toast { display: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 500; }
+    .sum-toast.error { background: rgba(239,68,68,0.15); color: #ef4444; display: block; }
+  </style>
+
+  <div class="sum-panel" id="sumPanel">
+    <div class="sum-header" id="sumHeader">
+      <div class="sum-header-left">
+        <div class="sum-icon">📝</div>
+        <div class="sum-title">Conversation Summary</div>
+      </div>
+      <span class="sum-badge" id="sumBadge">Idle</span>
+    </div>
+    <div class="sum-body" id="sumBody">
+      <div class="sum-refresh-row">
+        <span class="sum-hint">Auto-generates on stop</span>
+        <button class="sum-refresh-btn" id="sumRefreshBtn" disabled>↻ Refresh</button>
+      </div>
+      <div class="sum-empty" id="sumEmpty">Summary will appear here after the session ends.</div>
+      <div class="sum-toast" id="sumToast"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const sumHeader  = document.getElementById('sumHeader');
+    const sumBody    = document.getElementById('sumBody');
+    const sumBadge   = document.getElementById('sumBadge');
+    const refreshBtn = document.getElementById('sumRefreshBtn');
+    const emptyEl    = document.getElementById('sumEmpty');
+    const toastEl    = document.getElementById('sumToast');
+
+    let _lastTranscript = '';
+
+    // collapse / expand on header click
+    sumHeader.addEventListener('click', () => {
+      sumBody.style.display = sumBody.style.display === 'none' ? '' : 'none';
+    });
+
+    function setBadge(text, cls) {
+      sumBadge.textContent = text;
+      sumBadge.className   = 'sum-badge' + (cls ? ' ' + cls : '');
+    }
+    function showError(msg) {
+      toastEl.textContent = msg;
+      toastEl.className   = 'sum-toast error';
+    }
+    function clearError() { toastEl.className = 'sum-toast'; }
+
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML;
+    }
+
+    // Safely coerce any value to an array.
+    // Handles: actual array, comma/newline-separated string, null/undefined → []
+    function toArr(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === 'string') {
+        // Split on newlines or semicolons if the model returned a flat string
+        return val.split(/[\n;]+/).map(s => s.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function renderSummary(s) {
+      document.querySelectorAll('.sum-rendered').forEach(el => el.remove());
+      if (emptyEl) emptyEl.style.display = 'none';
+      clearError();
+
+      const urgency          = s.urgencyLevel || 'Low';
+      const keySymptoms      = toArr(s.keySymptoms);
+      const historyHighlights = toArr(s.historyHighlights);
+      const planAndNextSteps  = toArr(s.planAndNextSteps);
+      const rows = [];
+
+      rows.push(`
+        <div class="sum-rendered sum-refresh-row" style="margin-top:2px;">
+          <span class="sum-section-label">Urgency</span>
+          <span class="sum-urgency-badge ${escHtml(urgency)}">${escHtml(urgency)}${s.urgencyReason ? ' — ' + escHtml(s.urgencyReason) : ''}</span>
+        </div>`);
+
+      if (s.chiefConcern) rows.push(`
+        <div class="sum-rendered sum-section">
+          <div class="sum-section-label">Chief Concern</div>
+          <div class="sum-section-value">${escHtml(s.chiefConcern)}</div>
+        </div><hr class="sum-rendered sum-divider">`);
+
+      if (keySymptoms.length) rows.push(`
+        <div class="sum-rendered sum-section">
+          <div class="sum-section-label">Key Symptoms</div>
+          <ul class="sum-bullets">${keySymptoms.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>
+        </div><hr class="sum-rendered sum-divider">`);
+
+      if (historyHighlights.length) rows.push(`
+        <div class="sum-rendered sum-section">
+          <div class="sum-section-label">History Highlights</div>
+          <ul class="sum-bullets">${historyHighlights.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>
+        </div><hr class="sum-rendered sum-divider">`);
+
+      // Doctor's Assessment — always shown, fallback to "Not mentioned"
+      rows.push(`
+        <div class="sum-rendered sum-section">
+          <div class="sum-section-label">Doctor's Assessment</div>
+          <div class="sum-section-value" style="${s.doctorAssessment ? '' : 'color:#475569;font-style:italic'}">${s.doctorAssessment ? escHtml(s.doctorAssessment) : 'Not mentioned'}</div>
+        </div><hr class="sum-rendered sum-divider">`);
+
+      // Plan & Next Steps — always shown, fallback to "Not mentioned"
+      rows.push(`
+        <div class="sum-rendered sum-section">
+          <div class="sum-section-label">Plan &amp; Next Steps</div>
+          ${planAndNextSteps.length
+            ? `<ul class="sum-bullets">${planAndNextSteps.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>`
+            : `<div class="sum-section-value" style="color:#475569;font-style:italic">Not mentioned</div>`
+          }
+        </div>`);
+
+      rows.forEach(html => toastEl.insertAdjacentHTML('beforebegin', html));
+      setBadge('Ready', 'ready');
+      refreshBtn.disabled = false;
+    }
+
+    async function fetchSummary(transcript) {
+      if (!transcript || !transcript.trim()) {
+        showError('No transcript to summarise.');
+        return;
+      }
+      _lastTranscript = transcript;
+      setBadge('Loading…', 'loading');
+      refreshBtn.disabled = true;
+      document.querySelectorAll('.sum-rendered').forEach(el => el.remove());
+      if (emptyEl) emptyEl.style.display = 'none';
+      clearError();
+
+      try {
+        const res = await fetch('/ollama/conversation-summary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transcript }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || res.statusText);
+        }
+        const data = await res.json();
+        renderSummary(data.summary || {});
+      } catch (e) {
+        setBadge('Error', 'error');
+        showError('Summary error: ' + e.message);
+        refreshBtn.disabled = (_lastTranscript === '');
+      }
+    }
+
+    refreshBtn.addEventListener('click', () => {
+      if (_lastTranscript) fetchSummary(_lastTranscript);
+    });
+
+    // Exposed so the recorder panel's stopSession can call it
+    window.SummaryPanel = { generate: fetchSummary };
+  })();
+  </script>
+
 </body>
 </html>

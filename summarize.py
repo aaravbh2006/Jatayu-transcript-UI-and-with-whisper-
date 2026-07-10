@@ -22,6 +22,7 @@ DEFAULT_SCHEMA = {
   "doctorInfo": {
     "emailID": None,
     "doctorID": None,
+    "branchID": None,
     "firstName": None,
     "lastName": None,
     "clinicName": None,
@@ -32,7 +33,6 @@ DEFAULT_SCHEMA = {
   },
   "patientInfo": {
     "patientID": None,
-    "branchID": None,
     "firstName": None,
     "lastName": None,
     "gender": None,
@@ -328,6 +328,14 @@ if provider and isinstance(provider, dict):
 
 if final_summary["doctorInfo"]["firstName"] and final_summary["doctorInfo"]["firstName"].lower() in hallucination_placeholders:
     final_summary["doctorInfo"]["firstName"] = None
+
+# branchID belongs under doctorInfo, not patientInfo (migrate legacy LLM output)
+_legacy_branch = (
+    final_summary["patientInfo"].pop("branchID", None)
+    or final_summary["patientInfo"].pop("branchId", None)
+)
+if _legacy_branch and not final_summary["doctorInfo"].get("branchID"):
+    final_summary["doctorInfo"]["branchID"] = _legacy_branch
 
 # Save final clean output
 with open("output_summary.json", "w", encoding="utf-8") as f:

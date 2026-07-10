@@ -597,6 +597,18 @@ select:focus {
     line-height: 1.5;
 }
 
+.transcript-line .speaker-turn {
+    margin-bottom: 0.45rem;
+}
+
+.transcript-line .speaker-turn:last-child {
+    margin-bottom: 0;
+}
+
+.transcript-line .speaker-turn .speaker-text {
+    margin-left: 0.25rem;
+}
+
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }

@@ -1,0 +1,1 @@
+hello this is a test checking if the diarization is working after wait for 10 seconds
